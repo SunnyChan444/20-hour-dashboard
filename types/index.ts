@@ -6,6 +6,7 @@ export type Task = {
   category: string;
   description?: string;
   icon?: string;
+  color?: string;
   targetSeconds: number;
   archived: boolean;
   createdAt: string;
