@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { emptyData, loadData, saveData } from "@/lib/storage";
 import { secondsForTimer } from "@/lib/time";
-import type { ActiveTimer, AppData, Session, Task, Theme } from "@/types";
+import type { ActiveTimer, AppData, Journey, JourneyMilestone, Session, Task, Theme } from "@/types";
 
 const id = () => crypto.randomUUID();
 
@@ -68,8 +68,31 @@ export function useDashboard() {
     });
     return defeated;
   };
+  const saveJourney = (draft: Omit<Journey, "id" | "createdAt" | "updatedAt">, journeyId?: string) => update((current) => {
+    const stamp = new Date().toISOString();
+    if (journeyId) return { ...current, journey: { ...current.journey, journeys: current.journey.journeys.map((journey) => journey.id === journeyId ? { ...journey, ...draft, updatedAt: stamp } : journey) } };
+    return { ...current, journey: { ...current.journey, journeys: [...current.journey.journeys, { ...draft, id: id(), createdAt: stamp, updatedAt: stamp }] } };
+  });
+  const removeJourney = (journeyId: string) => update((current) => ({ ...current, journey: { journeys: current.journey.journeys.filter((journey) => journey.id !== journeyId), milestones: current.journey.milestones.filter((milestone) => milestone.journeyId !== journeyId) } }));
+  const saveMilestone = (draft: Omit<JourneyMilestone, "id" | "completedAt">, milestoneId?: string) => update((current) => {
+    if (milestoneId) return { ...current, journey: { ...current.journey, milestones: current.journey.milestones.map((milestone) => milestone.id === milestoneId ? { ...milestone, ...draft } : milestone) } };
+    return { ...current, journey: { ...current.journey, milestones: [...current.journey.milestones, { ...draft, id: id() }] } };
+  });
+  const removeMilestone = (milestoneId: string) => update((current) => ({ ...current, journey: { ...current.journey, milestones: current.journey.milestones.filter((milestone) => milestone.id !== milestoneId) } }));
+  const completeMilestone = (milestoneId: string) => {
+    let completed = false;
+    update((current) => {
+      const milestone = current.journey.milestones.find((item) => item.id === milestoneId);
+      if (!milestone || milestone.completedAt) return current;
+      const currentMilestone = current.journey.milestones.filter((item) => item.journeyId === milestone.journeyId).sort((a, b) => a.order - b.order).find((item) => !item.completedAt);
+      if (currentMilestone?.id !== milestoneId) return current;
+      completed = true;
+      return { ...current, journey: { ...current.journey, milestones: current.journey.milestones.map((item) => item.id === milestoneId ? { ...item, completedAt: new Date().toISOString() } : item) } };
+    });
+    return completed;
+  };
   const replace = (replacement: AppData) => setData(replacement);
   const reset = () => setData(emptyData());
 
-  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, removeSession, saveSession, setTheme, defeatMonster, replace, reset };
+  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, removeSession, saveSession, setTheme, defeatMonster, saveJourney, removeJourney, saveMilestone, removeMilestone, completeMilestone, replace, reset };
 }

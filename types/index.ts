@@ -37,6 +37,13 @@ export type GameState = {
   defeatedLevels: number[];
 };
 
+export type JourneyTheme = "forest" | "kingdom" | "mountain" | "coastal" | "academic" | "career";
+export type JourneyMilestoneStatus = "completed" | "current" | "locked";
+export type JourneyLocationType = "village" | "academy" | "tower" | "castle" | "bridge" | "mountain" | "harbour" | "arena" | "city" | "camp";
+export type Journey = { id: string; title: string; description?: string; theme: JourneyTheme; createdAt: string; updatedAt: string; };
+export type JourneyMilestone = { id: string; journeyId: string; title: string; description?: string; targetDate?: string; completedAt?: string; order: number; locationType: JourneyLocationType; reward?: string; notes?: string; linkedTaskIds: string[]; };
+export type JourneyState = { journeys: Journey[]; milestones: JourneyMilestone[]; };
+
 export type AppData = {
   version: 1;
   tasks: Task[];
@@ -44,6 +51,7 @@ export type AppData = {
   activeTimer: ActiveTimer | null;
   settings: AppSettings;
   game: GameState;
+  journey: JourneyState;
 };
 
-export type View = "dashboard" | "history" | "game" | "archived" | "settings";
+export type View = "dashboard" | "history" | "game" | "journey" | "archived" | "settings";

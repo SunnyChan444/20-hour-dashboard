@@ -29,7 +29,10 @@ test("keeps completed time derived from sessions and clamps remaining time", () 
 
 test("rejects malformed imports, duplicate ids, and orphaned sessions", () => {
   const valid = { version: 1, tasks: [task], sessions: [], activeTimer: null, settings: { theme: "system" } };
-  assert.ok(validateImport(valid));
+  const migrated = validateImport(valid);
+  assert.ok(migrated);
+  assert.equal(migrated.journey.journeys.length, 1);
+  assert.equal(migrated.journey.milestones.length, 9);
   assert.equal(validateImport({ ...valid, tasks: [task, task] }), null);
   assert.equal(validateImport({ ...valid, sessions: [{ id: "s", taskId: "missing", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T01:00:00.000Z", durationSeconds: 3600, manuallyEntered: true }] }), null);
 });
