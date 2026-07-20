@@ -56,8 +56,20 @@ export function useDashboard() {
   const saveSession = (session: Omit<Session, "id">, sessionId?: string) => update((current) => ({ ...current, sessions: sessionId ? current.sessions.map((item) => item.id === sessionId ? { ...session, id: sessionId } : item) : [...current.sessions, { ...session, id: id() }] }));
   const removeSession = (sessionId: string) => update((current) => ({ ...current, sessions: current.sessions.filter((session) => session.id !== sessionId) }));
   const setTheme = (theme: Theme) => update((current) => ({ ...current, settings: { theme } }));
+  const defeatMonster = (level: number) => {
+    let defeated = false;
+    update((current) => {
+      if (!Number.isInteger(level) || level < 1 || level > 10 || current.game.defeatedLevels.includes(level)) return current;
+      const earnedPoints = Math.floor(current.sessions.reduce((sum, session) => sum + session.durationSeconds, 0) / 3600);
+      const spentPoints = current.game.defeatedLevels.reduce((sum, defeatedLevel) => sum + defeatedLevel, 0);
+      if (earnedPoints - spentPoints < level) return current;
+      defeated = true;
+      return { ...current, game: { defeatedLevels: [...current.game.defeatedLevels, level] } };
+    });
+    return defeated;
+  };
   const replace = (replacement: AppData) => setData(replacement);
   const reset = () => setData(emptyData());
 
-  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, saveSession, removeSession, setTheme, replace, reset };
+  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, removeSession, saveSession, setTheme, defeatMonster, replace, reset };
 }

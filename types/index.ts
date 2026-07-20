@@ -33,12 +33,17 @@ export type ActiveTimer = {
 
 export type AppSettings = { theme: Theme };
 
+export type GameState = {
+  defeatedLevels: number[];
+};
+
 export type AppData = {
   version: 1;
   tasks: Task[];
   sessions: Session[];
   activeTimer: ActiveTimer | null;
   settings: AppSettings;
+  game: GameState;
 };
 
-export type View = "dashboard" | "history" | "archived" | "settings";
+export type View = "dashboard" | "history" | "game" | "archived" | "settings";

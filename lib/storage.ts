@@ -7,7 +7,7 @@ const seedTasks = (): Task[] => ["IELTS Speaking", "Job Search", "CMED", "Advanc
   id: uid(), title, category: index === 1 ? "Career" : "Study", targetSeconds: 72000, archived: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
 }));
 
-export const emptyData = (): AppData => ({ version: 1, tasks: seedTasks(), sessions: [], activeTimer: null, settings: { theme: "system" } });
+export const emptyData = (): AppData => ({ version: 1, tasks: seedTasks(), sessions: [], activeTimer: null, settings: { theme: "system" }, game: { defeatedLevels: [] } });
 
 const isTask = (value: unknown): value is Task => {
   const task = value as Partial<Task>;
@@ -27,7 +27,9 @@ export const validateImport = (value: unknown): AppData | null => {
   if (taskIds.size !== data.tasks.length || sessionIds.size !== data.sessions.length || data.sessions.some((session) => !taskIds.has(session.taskId))) return null;
   const active = data.activeTimer;
   if (active && (!taskIds.has(active.taskId) || !["running", "paused"].includes(active.status) || typeof active.accumulatedSeconds !== "number")) return null;
-  return { version: 1, tasks: data.tasks, sessions: data.sessions, activeTimer: active ?? null, settings: data.settings?.theme ? data.settings : { theme: "system" } };
+  const defeatedLevels = data.game?.defeatedLevels;
+  const game = Array.isArray(defeatedLevels) && defeatedLevels.every((level) => Number.isInteger(level) && level >= 1 && level <= 10) && new Set(defeatedLevels).size === defeatedLevels.length ? { defeatedLevels } : { defeatedLevels: [] };
+  return { version: 1, tasks: data.tasks, sessions: data.sessions, activeTimer: active ?? null, settings: data.settings?.theme ? data.settings : { theme: "system" }, game };
 };
 
 export const loadData = () => {
