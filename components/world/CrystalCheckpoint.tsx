@@ -1,0 +1,5 @@
+"use client";
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Group, Vector3Tuple } from "three";
+export function CrystalCheckpoint({ position, active = false, complete = false }: { position: Vector3Tuple; active?: boolean; complete?: boolean }) { const ref = useRef<Group>(null); useFrame((state) => { if (ref.current) { ref.current.rotation.y = state.clock.elapsedTime * .55; ref.current.position.y = position[1] + Math.sin(state.clock.elapsedTime * 2.2) * .06; } }); const colour = complete ? "#ffd77c" : active ? "#70e5df" : "#7d90a9"; return <group ref={ref} position={position}><pointLight color={colour} intensity={active || complete ? 3 : .2} distance={4}/><mesh castShadow><octahedronGeometry args={[active ? .48 : .32, 0]}/><meshStandardMaterial color={colour} emissive={colour} emissiveIntensity={active || complete ? 1.5 : .12} flatShading/></mesh><mesh position={[0,-.43,0]}><cylinderGeometry args={[.4,.55,.16,6]}/><meshStandardMaterial color="#4b6570" flatShading/></mesh></group>; }

@@ -1,0 +1,4 @@
+"use client";
+import * as THREE from "three";
+import type { Vector3Tuple } from "three";
+export function StoneBridge({ from, to, open = false }: { from: Vector3Tuple; to: Vector3Tuple; open?: boolean }) { const a = new THREE.Vector3(...from); const b = new THREE.Vector3(...to); const middle = a.clone().add(b).multiplyScalar(.5); const length = a.distanceTo(b); const angle = Math.atan2(to[2] - from[2], to[0] - from[0]); return <group position={middle} rotation={[0, -angle, 0]} visible={open}><mesh position={[0,-.18,0]} castShadow><boxGeometry args={[length,.18,.7]}/><meshStandardMaterial color="#7a8781" flatShading/></mesh><mesh position={[0,0,.3]}><boxGeometry args={[length,.12,.08]}/><meshStandardMaterial color="#aeb39f" flatShading/></mesh><mesh position={[0,0,-.3]}><boxGeometry args={[length,.12,.08]}/><meshStandardMaterial color="#aeb39f" flatShading/></mesh></group>; }

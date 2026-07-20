@@ -1,0 +1,8 @@
+"use client";
+import type { JourneyLocationType } from "@/types";
+import { CrystalCheckpoint } from "@/components/world/CrystalCheckpoint";
+import { FloatingIsland } from "@/components/world/FloatingIsland";
+import { Portal } from "@/components/world/Portal";
+import type { Vector3Tuple } from "three";
+const treeCount: Record<JourneyLocationType, number> = { village: 3, academy: 1, tower: 1, castle: 2, bridge: 1, mountain: 2, harbour: 1, arena: 1, city: 3, camp: 2 };
+export function JourneyIslandNode({ position, location, active, complete, locked }: { position: Vector3Tuple; location: JourneyLocationType; active: boolean; complete: boolean; locked: boolean }) { return <FloatingIsland position={position} scale={location === "city" || location === "castle" ? 1.12 : .92} active={active} complete={complete} trees={locked ? 0 : treeCount[location]}><CrystalCheckpoint position={[0,.42,0]} active={active} complete={complete}/>{(location === "tower" || location === "castle" || location === "academy") && <mesh castShadow position={[.62,.72,-.15]}><coneGeometry args={[.22,1.25,5]}/><meshStandardMaterial color={complete ? "#e9d28d" : "#8d96a8"} flatShading/></mesh>}{location === "harbour" && <mesh castShadow position={[.7,.47,.25]} rotation={[0,.5,0]}><coneGeometry args={[.34,.75,5]}/><meshStandardMaterial color="#b86b5d" flatShading/></mesh>}{location === "arena" && <mesh castShadow position={[.62,.45,0]}><torusGeometry args={[.36,.12,6,12]}/><meshStandardMaterial color="#c88962" flatShading/></mesh>}{location === "city" && <Portal position={[.8,.48,-.22]} open={complete || active}/>}</FloatingIsland>; }

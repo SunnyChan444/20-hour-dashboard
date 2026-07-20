@@ -1,0 +1,2 @@
+"use client";
+export function WorldLighting({ night = false }: { night?: boolean }) { return <><color attach="background" args={[night ? "#243c5b" : "#88b9d6"]}/><fog attach="fog" args={[night ? "#243c5b" : "#88b9d6", 17, 39]}/><ambientLight intensity={night ? 1.1 : 1.5} color={night ? "#a9c4ff" : "#fff0d8"}/><directionalLight castShadow position={[8, 13, 6]} intensity={night ? 1.9 : 2.5} color={night ? "#c7d8ff" : "#ffe3ad"} shadow-mapSize-width={512} shadow-mapSize-height={512}/><hemisphereLight args={["#a7d8ee", "#526e52", .9]}/></>; }

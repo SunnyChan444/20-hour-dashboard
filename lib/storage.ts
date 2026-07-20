@@ -23,7 +23,7 @@ const seedJourney = (): JourneyState => {
   return { journeys: [{ id: journeyId, title: "From MPH to Finance", description: "A personal roadmap from final exams to a finance career.", theme: "career", createdAt: stamp, updatedAt: stamp }], milestones: checkpoints.map(([title, description, locationType, reward], index) => ({ id: uid(), journeyId, title, description, order: index + 1, locationType, reward, linkedTaskIds: [] })) };
 };
 
-export const emptyData = (): AppData => ({ version: 1, tasks: seedTasks(), sessions: [], activeTimer: null, settings: { theme: "system" }, game: { defeatedLevels: [] }, journey: seedJourney() });
+export const emptyData = (): AppData => ({ version: 1, tasks: seedTasks(), sessions: [], activeTimer: null, settings: { theme: "system", worldQuality: "standard" }, game: { defeatedLevels: [] }, journey: seedJourney() });
 
 const isTask = (value: unknown): value is Task => {
   const task = value as Partial<Task>;
@@ -56,7 +56,8 @@ export const validateImport = (value: unknown): AppData | null => {
   if (active && (!taskIds.has(active.taskId) || !["running", "paused"].includes(active.status) || typeof active.accumulatedSeconds !== "number")) return null;
   const defeatedLevels = data.game?.defeatedLevels;
   const game = Array.isArray(defeatedLevels) && defeatedLevels.every((level) => Number.isInteger(level) && level >= 1 && level <= 10) && new Set(defeatedLevels).size === defeatedLevels.length ? { defeatedLevels } : { defeatedLevels: [] };
-  return { version: 1, tasks: data.tasks, sessions: data.sessions, activeTimer: active ?? null, settings: data.settings?.theme ? data.settings : { theme: "system" }, game, journey: journeyState(data.journey) };
+  const settings = { theme: data.settings?.theme ?? "system", worldQuality: data.settings?.worldQuality === "performance" ? "performance" : "standard" } as AppData["settings"];
+  return { version: 1, tasks: data.tasks, sessions: data.sessions, activeTimer: active ?? null, settings, game, journey: journeyState(data.journey) };
 };
 
 export const loadData = () => {

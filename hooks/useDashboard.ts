@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { emptyData, loadData, saveData } from "@/lib/storage";
 import { secondsForTimer } from "@/lib/time";
-import type { ActiveTimer, AppData, Journey, JourneyMilestone, Session, Task, Theme } from "@/types";
+import type { ActiveTimer, AppData, Journey, JourneyMilestone, Session, Task, Theme, WorldQuality } from "@/types";
 
 const id = () => crypto.randomUUID();
 
@@ -55,7 +55,8 @@ export function useDashboard() {
   const removeTask = (taskId: string) => update((current) => ({ ...current, tasks: current.tasks.filter((task) => task.id !== taskId), sessions: current.sessions.filter((session) => session.taskId !== taskId) }));
   const saveSession = (session: Omit<Session, "id">, sessionId?: string) => update((current) => ({ ...current, sessions: sessionId ? current.sessions.map((item) => item.id === sessionId ? { ...session, id: sessionId } : item) : [...current.sessions, { ...session, id: id() }] }));
   const removeSession = (sessionId: string) => update((current) => ({ ...current, sessions: current.sessions.filter((session) => session.id !== sessionId) }));
-  const setTheme = (theme: Theme) => update((current) => ({ ...current, settings: { theme } }));
+  const setTheme = (theme: Theme) => update((current) => ({ ...current, settings: { ...current.settings, theme } }));
+  const setWorldQuality = (worldQuality: WorldQuality) => update((current) => ({ ...current, settings: { ...current.settings, worldQuality } }));
   const defeatMonster = (level: number) => {
     let defeated = false;
     update((current) => {
@@ -91,8 +92,18 @@ export function useDashboard() {
     });
     return completed;
   };
+  const undoLatestMilestone = (journeyId: string) => {
+    let undone = false;
+    update((current) => {
+      const latest = current.journey.milestones.filter((item) => item.journeyId === journeyId && item.completedAt).sort((a, b) => Date.parse(b.completedAt ?? "") - Date.parse(a.completedAt ?? ""))[0];
+      if (!latest) return current;
+      undone = true;
+      return { ...current, journey: { ...current.journey, milestones: current.journey.milestones.map((item) => item.id === latest.id ? { ...item, completedAt: undefined } : item) } };
+    });
+    return undone;
+  };
   const replace = (replacement: AppData) => setData(replacement);
   const reset = () => setData(emptyData());
 
-  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, removeSession, saveSession, setTheme, defeatMonster, saveJourney, removeJourney, saveMilestone, removeMilestone, completeMilestone, replace, reset };
+  return { data, timerSeconds, start, pause, resume, stop, saveTask, setArchived, removeTask, removeSession, saveSession, setTheme, setWorldQuality, defeatMonster, saveJourney, removeJourney, saveMilestone, removeMilestone, completeMilestone, undoLatestMilestone, replace, reset };
 }

@@ -31,6 +31,7 @@ test("rejects malformed imports, duplicate ids, and orphaned sessions", () => {
   const valid = { version: 1, tasks: [task], sessions: [], activeTimer: null, settings: { theme: "system" } };
   const migrated = validateImport(valid);
   assert.ok(migrated);
+  assert.equal(migrated.settings.worldQuality, "standard");
   assert.equal(migrated.journey.journeys.length, 1);
   assert.equal(migrated.journey.milestones.length, 9);
   assert.equal(validateImport({ ...valid, tasks: [task, task] }), null);

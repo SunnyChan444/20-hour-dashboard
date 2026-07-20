@@ -1,0 +1,3 @@
+"use client";
+import type { Vector3Tuple } from "three";
+export function LowPolyTree({ position, scale = 1, colour = "#2f795c" }: { position: Vector3Tuple; scale?: number; colour?: string }) { return <group position={position} scale={scale}><mesh castShadow position={[0, .55, 0]}><cylinderGeometry args={[.12, .18, 1.1, 5]}/><meshStandardMaterial color="#714d36" flatShading/></mesh><mesh castShadow position={[0, 1.45, 0]}><coneGeometry args={[.68, 1.55, 6]}/><meshStandardMaterial color={colour} flatShading/></mesh><mesh castShadow position={[0, 2.08, 0]}><coneGeometry args={[.48, 1.2, 6]}/><meshStandardMaterial color={colour} flatShading/></mesh></group>; }

@@ -1,0 +1,6 @@
+"use client";
+import type { ReactNode } from "react";
+import type { Vector3Tuple } from "three";
+import { LowPolyTree } from "./LowPolyTree";
+type Props = { position: Vector3Tuple; scale?: number; active?: boolean; complete?: boolean; children?: ReactNode; trees?: number; };
+export function FloatingIsland({ position, scale = 1, active = false, complete = false, children, trees = 2 }: Props) { const grass = complete ? "#7cbb72" : active ? "#88c875" : "#6f8b79"; return <group position={position} scale={scale}><mesh castShadow receiveShadow position={[0,-.58,0]}><coneGeometry args={[2.05,2.3,7,1]}/><meshStandardMaterial color="#6b7077" flatShading/></mesh><mesh castShadow receiveShadow position={[0,.03,0]}><cylinderGeometry args={[2.08,1.76,.34,7]}/><meshStandardMaterial color={grass} flatShading/></mesh><mesh position={[0,.24,0]}><cylinderGeometry args={[1.78,1.78,.09,7]}/><meshStandardMaterial color={active ? "#a6d983" : "#94bb75"} flatShading/></mesh>{Array.from({ length: trees }).map((_, index) => <LowPolyTree key={index} position={[Math.cos(index*2.4)*1.15,.22,Math.sin(index*2.4)*.95]} scale={.54 + (index%2)*.12} colour={complete ? "#3e8964" : "#477660"}/>) }{children}</group>; }

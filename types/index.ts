@@ -1,4 +1,5 @@
 export type Theme = "light" | "dark" | "system";
+export type WorldQuality = "standard" | "performance";
 
 export type Task = {
   id: string;
@@ -31,7 +32,7 @@ export type ActiveTimer = {
   status: "running" | "paused";
 };
 
-export type AppSettings = { theme: Theme };
+export type AppSettings = { theme: Theme; worldQuality: WorldQuality };
 
 export type GameState = {
   defeatedLevels: number[];
